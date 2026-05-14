@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Management Group Hierarchy – Insurance Group</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    :root {
+      --primary:#0078d4; --primary-dark:#004578; --primary-light:#deecf9;
+      --teal:#00b294; --purple:#8764b8; --orange:#d83b01;
+      --green:#107c10; --yellow:#ffb900; --red:#d13438;
+      --gray-50:#faf9f8; --gray-100:#f3f2f1; --gray-200:#edebe9;
+      --gray-400:#a19f9d; --gray-600:#605e5c; --gray-900:#201f1e;
+      --white:#ffffff;
+      --shadow:0 2px 8px rgba(0,0,0,.12); --shadow-lg:0 6px 24px rgba(0,0,0,.15);
+      --radius:6px; --radius-lg:12px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray-50);color:var(--gray-900);}
+    nav{background:var(--primary-dark);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:56px;box-shadow:var(--shadow-lg);position:sticky;top:0;z-index:100;}
+    .nav-brand{display:flex;align-items:center;gap:12px;font-size:1.05rem;font-weight:600;}
+    .nav-brand .badge{background:var(--yellow);color:var(--gray-900);font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:20px;text-transform:uppercase;}
+    .nav-links{display:flex;gap:4px;}
+    .nav-links a{color:rgba(255,255,255,.8);text-decoration:none;padding:8px 14px;border-radius:var(--radius);font-size:.88rem;font-weight:500;transition:background .2s;}
+    .nav-links a:hover,.nav-links a.active{background:rgba(255,255,255,.15);color:#fff;}
+    .page-header{background:linear-gradient(135deg,var(--primary-dark),var(--primary));color:#fff;padding:40px 48px;}
+    .page-header h1{font-size:1.9rem;font-weight:700;}
+    .page-header p{opacity:.85;margin-top:8px;font-size:.95rem;}
+    main{padding:40px 48px;}
+    .section-header{margin-bottom:24px;}
+    .section-header h2{font-size:1.3rem;font-weight:600;}
+    .section-header p{color:var(--gray-600);font-size:.88rem;margin-top:4px;}
+    .section-divider{width:48px;height:3px;background:var(--primary);border-radius:2px;margin-top:8px;}
+
+    /* ── LEGEND ── */
+    .legend{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:32px;padding:16px 20px;background:var(--white);border-radius:var(--radius);border:1px solid var(--gray-200);}
+    .legend-item{display:flex;align-items:center;gap:8px;font-size:.82rem;}
+    .legend-dot{width:14px;height:14px;border-radius:3px;flex-shrink:0;}
+
+    /* ══════════════════ CSS TREE ══════════════════ */
+    .tree-wrapper{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:32px;overflow-x:auto;margin-bottom:48px;}
+    .tree{list-style:none;padding:0;}
+    .tree li{position:relative;padding:0;}
+    .tree ul{padding-left:40px;margin-top:0;}
+    .tree ul li{position:relative;}
+    .tree ul li::before{content:'';position:absolute;left:-22px;top:22px;width:22px;height:1px;background:#c8c6c4;}
+    .tree ul li::after{content:'';position:absolute;left:-22px;top:0;width:1px;height:100%;background:#c8c6c4;}
+    .tree ul li:last-child::after{height:22px;}
+
+    .node-box{display:inline-flex;align-items:center;gap:10px;padding:9px 16px;border-radius:var(--radius);margin:4px 0;font-size:.85rem;font-weight:600;white-space:nowrap;box-shadow:var(--shadow);}
+    .node-box .desc{font-weight:400;color:rgba(0,0,0,.55);font-size:.78rem;margin-left:4px;}
+    .node-sub{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:var(--radius);margin:3px 0;font-size:.78rem;white-space:nowrap;border:1px solid;}
+
+    /* Colour schemes by level */
+    .n-root   {background:#f3f2f1;color:#201f1e;border:2px solid #a19f9d;}
+    .n-l1     {background:#004578;color:#fff;}
+    .n-platform{background:#0078d4;color:#fff;}
+    .n-lz     {background:#106ebe;color:#fff;}
+    .n-sandbox{background:#605e5c;color:#fff;}
+    .n-decomm {background:#a19f9d;color:#fff;}
+    .n-mg     {background:#deecf9;color:#004578;}
+    .n-entity {background:#eff6fc;color:#004578;}
+    .n-sub-prod{background:#dff6dd;color:#107c10;border-color:#107c10;}
+    .n-sub-nprd{background:#fff4ce;color:#7a4f01;border-color:#c7a800;}
+    .n-sub-sbx {background:#f3f2f1;color:#605e5c;border-color:#a19f9d;}
+
+    .sub-icon{font-size:.9rem;}
+
+    /* ── TABLE ── */
+    .table-wrap{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:48px;}
+    table{width:100%;border-collapse:collapse;}
+    thead{background:var(--primary-dark);color:#fff;}
+    thead th{padding:12px 16px;font-size:.82rem;font-weight:600;text-align:left;}
+    tbody tr{border-bottom:1px solid var(--gray-200);}
+    tbody tr:last-child{border-bottom:none;}
+    tbody tr:hover{background:var(--gray-50);}
+    tbody td{padding:10px 16px;font-size:.82rem;}
+    .badge-pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.72rem;font-weight:600;}
+    .bp-platform{background:#deecf9;color:#004578;}
+    .bp-entity  {background:#eff6fc;color:#004578;}
+    .bp-sandbox {background:#f3f2f1;color:#605e5c;}
+    .bp-online  {background:#dff6dd;color:#107c10;}
+    footer{background:var(--primary-dark);color:rgba(255,255,255,.7);text-align:center;padding:20px 48px;font-size:.82rem;display:flex;justify-content:space-between;align-items:center;}
+    footer strong{color:#fff;}
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <i class="fa-brands fa-microsoft"></i>
+    Azure Landing Zone
+    <span class="badge">Insurance Group</span>
+  </div>
+  <div class="nav-links">
+    <a href="index.html"><i class="fa fa-house"></i> Overview</a>
+    <a href="hierarchy.html" class="active"><i class="fa fa-sitemap"></i> Hierarchy</a>
+    <a href="subscriptions.html"><i class="fa fa-layer-group"></i> Subscriptions</a>
+    <a href="network.html"><i class="fa fa-network-wired"></i> Network</a>
+    <a href="policies.html"><i class="fa fa-shield-halved"></i> Policies</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <h1><i class="fa fa-sitemap" style="margin-right:12px;"></i>Management Group Hierarchy</h1>
+  <p>Four-level Management Group tree · 10 business entities · Aligned to Azure Cloud Adoption Framework Enterprise Scale</p>
+</div>
+
+<main>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#004578;"></div> Root Corp MG</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#0078d4;"></div> Platform MG</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#106ebe;"></div> Landing Zone MG</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#deecf9;border:1px solid #0078d4;"></div> Child MG</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#dff6dd;border:1px solid #107c10;"></div> Production Subscription</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#fff4ce;border:1px solid #c7a800;"></div> Non-Production Subscription</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#f3f2f1;border:1px solid #a19f9d;"></div> Sandbox Subscription</div>
+  </div>
+
+  <!-- TREE -->
+  <div class="section-header">
+    <h2>Management Group Tree</h2>
+    <p>Tenant Root → InsuranceCorp → Platform / Landing Zones / Sandbox / Decomm</p>
+    <div class="section-divider"></div>
+  </div>
+
+  <div class="tree-wrapper">
+    <ul class="tree">
+      <li>
+        <div class="node-box n-root"><i class="fa fa-building"></i> Tenant Root Group <span class="desc">(Azure AD Tenant)</span></div>
+        <ul>
+          <li>
+            <div class="node-box n-l1"><i class="fa fa-landmark"></i> InsuranceCorp <span class="desc" style="color:rgba(255,255,255,.6);">Root Management Group</span></div>
+            <ul>
+
+              <!-- PLATFORM -->
+              <li>
+                <div class="node-box n-platform"><i class="fa fa-server"></i> Platform <span class="desc" style="color:rgba(255,255,255,.6);">Shared platform services</span></div>
+                <ul>
+                  <li>
+                    <div class="node-box n-mg"><i class="fa fa-network-wired"></i> Connectivity</div>
+                    <ul>
+                      <li><div class="node-sub n-sub-prod"><span class="sub-icon">📦</span> ins-conn-prod-eus2-001 <span style="color:#a19f9d;margin-left:4px;">Virtual WAN · ExpressRoute · Azure Firewall</span></div></li>
+                      <li><div class="node-sub n-sub-prod"><span class="sub-icon">📦</span> ins-conn-prod-weu-001 <span style="color:#a19f9d;margin-left:4px;">West Europe Hub · Firewall</span></div></li>
+                    </ul>
+                  </li>
+                  <li>
+                    <div class="node-box n-mg"><i class="fa fa-id-card"></i> Identity</div>
+                    <ul>
+                      <li><div class="node-sub n-sub-prod"><span class="sub-icon">📦</span> ins-idnt-prod-eus2-001 <span style="color:#a19f9d;margin-left:4px;">AD DS · Entra Private Access · PAM</span></div></li>
+                    </ul>
+                  </li>
+                  <li>
+                    <div class="node-box n-mg"><i class="fa fa-gauge-high"></i> Management</div>
+                    <ul>
+                      <li><div class="node-sub n-sub-prod"><span class="sub-icon">📦</span> ins-mgmt-prod-eus2-001 <span style="color:#a19f9d;margin-left:4px;">Log Analytics · Sentinel · Defender · Monitor</span></div></li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+
+              <!-- LANDING ZONES -->
+              <li>
+                <div class="node-box n-lz"><i class="fa fa-layer-group"></i> Landing Zones <span class="desc" style="color:rgba(255,255,255,.6);">All workload subscriptions</span></div>
+                <ul>
+
+                  <!-- CORP -->
+                  <li>
+                    <div class="node-box n-mg"><i class="fa fa-building-user"></i> Corp <span class="desc">Internal-facing entities</span></div>
+                    <ul>
+
+                      <li>
+                        <div class="node-box n-entity"><i class="fa fa-heart-pulse"></i> LZ-Entity-01 · Life Insurance</div>
+                        <ul>
+                          <li><div class="node-sub n-sub-prod"><span class="sub-icon">📦</span> ins-ent01-prod-eus2-001</div></li>
+                          <li><div class="node-sub n-sub-nprd"><span class="sub-icon">📦</span> ins-ent01-nprd-eus2-001</div></li>
+                        </ul>
+                      </li>
+
+                      <li>
+                        <div class="node-box n-entity"><i class="fa fa-house-damage"></i> LZ-Entity-02 · Property &amp; Casualty</div>
+                        <ul>
+                          <li><div class="node-sub n-sub-prod"><span class="sub-icon">📦</span> ins-ent02-prod-eus2-001</div></li>
+                          <li><div class="node-sub n-sub-nprd"><span class="sub-icon">📦</span> ins-ent02-nprd-eus2-001</div></li>
+                        </ul>
+                      </li>
+
+                      <li>
+                        <div class="node-box n-entity"><i class="fa fa-stethoscope"></i> LZ-Entity-03 · Health Insurance</div>
+                        <ul>
+                          <li><div class="node-sub n-sub-prod"><span class="sub-icon">📦</span> ins-ent03-prod-eus2-001</div></li>
+                          <li><div class="node-sub n-sub-nprd"><span class="sub-icon">📦</span> ins-ent03-nprd-eus2-001</div></li>
+                        </ul>
+                      </li>
+
+                      <li>
+                        <div class="node-box n-entity"><i class="fa fa-rotate"></i> LZ-Entity-04 · Reinsurance</div>
+                        <ul>
+                          <li><div class="node-sub n-sub-prod"><span class="sub-icon">📦</span> ins-ent04-prod-eus2-001</div></li>
+                          <li><div class="node-sub n-sub-nprd"><span class="sub-icon">📦</span> ins-ent04-nprd-eus2-001</div></li>
+                        </ul>
+                      </li>
+
+                      <li>
+                        <div class="node-box n-entity"><i class="fa fa-briefcase"></i> LZ-Entity-05 · Commercial Lines</div>
+                        <ul>
+                          <li><div class="node-sub n-sub-prod"><span class="sub-icon">📦</span> ins-ent05-prod-eus2-001</div></li>
+                          <li><div class="node-sub n-sub-nprd"><span class="sub-icon">📦</span> ins-ent05-nprd-eus2-001</div></li>
+                        </ul>
+                      </li>
+
+                      <li>
+                        <div class="node-box n-entity"><i class="fa fa-user"></i> LZ-Entity-06 · Personal Lines</div>
+                        <ul>
+                          <li><div class="node-sub n-sub-prod"><span class="sub-icon">📦</span> ins-ent06-prod-weu-001</div></li>
+                          <li><div class="node-sub n-sub-nprd"><span class="sub-icon">📦</span> ins-ent06-nprd-weu-001</div></li>
+                        </ul>
+                      </li>
+
+                      <li>
+                        <div class="node-box n-entity"><i class="fa fa-file-invoice"></i> LZ-Entity-07 · Claims Management</div>
+                        <ul>
+                          <li><div class="node-sub n-sub-prod"><span class="sub-icon">📦</span> ins-ent07-prod-weu-001</div></li>
+                          <li><div class="node-sub n-sub-nprd"><span class="sub-icon">📦</span> ins-ent07-nprd-weu-001</div></li>
+                        </ul>
+                      </li>
+
+                      <li>
+                        <div class="node-box n-entity"><i class="fa fa-mobile-screen"></i> LZ-Entity-08 · Digital / InsurTech</div>
+                        <ul>
+                          <li><div class="node-sub n-sub-prod"><span class="sub-icon">📦</span> ins-ent08-prod-eus2-001</div></li>
+                          <li><div class="node-sub n-sub-nprd"><span class="sub-icon">📦</span> ins-ent08-nprd-eus2-001</div></li>
+                        </ul>
+                      </li>
+
+                      <li>
+                        <div class="node-box n-entity"><i class="fa fa-chart-line"></i> LZ-Entity-09 · Investment Management</div>
+                        <ul>
+                          <li><div class="node-sub n-sub-prod"><span class="sub-icon">📦</span> ins-ent09-prod-eus2-001</div></li>
+                          <li><div class="node-sub n-sub-nprd"><span class="sub-icon">📦</span> ins-ent09-nprd-eus2-001</div></li>
+                        </ul>
+                      </li>
+
+                      <li>
+                        <div class="node-box n-entity"><i class="fa fa-globe"></i> LZ-Entity-10 · International Operations</div>
+                        <ul>
+                          <li><div class="node-sub n-sub-prod"><span class="sub-icon">📦</span> ins-ent10-prod-weu-001</div></li>
+                          <li><div class="node-sub n-sub-nprd"><span class="sub-icon">📦</span> ins-ent10-nprd-weu-001</div></li>
+                        </ul>
+                      </li>
+
+                    </ul>
+                  </li><!-- end Corp -->
+
+                  <!-- ONLINE -->
+                  <li>
+                    <div class="node-box n-mg" style="background:#dff6dd;color:#107c10;"><i class="fa fa-wifi"></i> Online <span class="desc">Internet-facing / DMZ workloads</span></div>
+                    <ul>
+                      <li><div class="node-sub n-sub-prod"><span class="sub-icon">📦</span> ins-online-prod-eus2-001 <span style="color:#a19f9d;margin-left:4px;">WAF · App Gateway · Front Door</span></div></li>
+                      <li><div class="node-sub n-sub-nprd"><span class="sub-icon">📦</span> ins-online-nprd-eus2-001</div></li>
+                    </ul>
+                  </li>
+
+                </ul>
+              </li><!-- end Landing Zones -->
+
+              <!-- SANDBOX -->
+              <li>
+                <div class="node-box n-sandbox"><i class="fa fa-flask"></i> Sandbox <span class="desc" style="color:rgba(255,255,255,.6);">Innovation &amp; experimentation</span></div>
+                <ul>
+                  <li><div class="node-sub n-sub-sbx"><span class="sub-icon">📦</span> ins-sbx-dev-eus2-001</div></li>
+                  <li><div class="node-sub n-sub-sbx"><span class="sub-icon">📦</span> ins-sbx-dev-eus2-002</div></li>
+                </ul>
+              </li>
+
+              <!-- DECOMM -->
+              <li>
+                <div class="node-box n-decomm"><i class="fa fa-trash-can"></i> Decommissioned <span class="desc" style="color:rgba(255,255,255,.6);">Retired workloads</span></div>
+              </li>
+
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <!-- MANAGEMENT GROUP TABLE -->
+  <div class="section-header">
+    <h2>Management Group Reference Table</h2>
+    <p>All 17 management groups with purpose, policies inherited, and subscription count</p>
+    <div class="section-divider"></div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Management Group</th>
+          <th>Parent</th>
+          <th>Type</th>
+          <th>Purpose</th>
+          <th>Subscriptions</th>
+          <th>Key Policies Inherited</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Tenant Root Group</strong></td>
+          <td>–</td>
+          <td><span class="badge-pill bp-platform">Root</span></td>
+          <td>Azure tenant root – read-only governance</td>
+          <td>0</td>
+          <td>None (system)</td>
+        </tr>
+        <tr>
+          <td><strong>InsuranceCorp</strong></td>
+          <td>Tenant Root</td>
+          <td><span class="badge-pill bp-platform">Corp Root</span></td>
+          <td>Top-level policy, RBAC boundary for entire organisation</td>
+          <td>0</td>
+          <td>Allowed locations, Required tags, Defender for Cloud</td>
+        </tr>
+        <tr>
+          <td><strong>Platform</strong></td>
+          <td>InsuranceCorp</td>
+          <td><span class="badge-pill bp-platform">Platform</span></td>
+          <td>Shared platform infrastructure (connectivity, identity, management)</td>
+          <td>0</td>
+          <td>Diagnostic settings, Key Vault policies</td>
+        </tr>
+        <tr>
+          <td><strong>Connectivity</strong></td>
+          <td>Platform</td>
+          <td><span class="badge-pill bp-platform">Platform</span></td>
+          <td>Virtual WAN, ExpressRoute, Azure Firewall, DNS, DDoS</td>
+          <td>2</td>
+          <td>No public IP, Network Watcher enabled</td>
+        </tr>
+        <tr>
+          <td><strong>Identity</strong></td>
+          <td>Platform</td>
+          <td><span class="badge-pill bp-platform">Platform</span></td>
+          <td>AD DS domain controllers, Entra ID, PAM, certificate services</td>
+          <td>1</td>
+          <td>VM extensions required, Backup enabled</td>
+        </tr>
+        <tr>
+          <td><strong>Management</strong></td>
+          <td>Platform</td>
+          <td><span class="badge-pill bp-platform">Platform</span></td>
+          <td>Log Analytics, Microsoft Sentinel, Azure Monitor, Update Manager</td>
+          <td>1</td>
+          <td>Audit logging, Diagnostic settings mandatory</td>
+        </tr>
+        <tr>
+          <td><strong>Landing Zones</strong></td>
+          <td>InsuranceCorp</td>
+          <td><span class="badge-pill bp-entity">LZ Parent</span></td>
+          <td>Parent for all workload landing zones</td>
+          <td>0</td>
+          <td>Compute policies, SQL TDE, Storage HTTPS</td>
+        </tr>
+        <tr>
+          <td><strong>Corp</strong></td>
+          <td>Landing Zones</td>
+          <td><span class="badge-pill bp-entity">Workload</span></td>
+          <td>All internal-facing entity subscriptions</td>
+          <td>0</td>
+          <td>NSG required, No internet outbound direct</td>
+        </tr>
+        <tr>
+          <td><strong>LZ-Entity-01 · Life Insurance</strong></td>
+          <td>Corp</td>
+          <td><span class="badge-pill bp-entity">Entity</span></td>
+          <td>Life insurance products, actuarial, policy management</td>
+          <td>2</td>
+          <td>HIPAA-aligned, Backup mandatory, TDE</td>
+        </tr>
+        <tr>
+          <td><strong>LZ-Entity-02 · Property &amp; Casualty</strong></td>
+          <td>Corp</td>
+          <td><span class="badge-pill bp-entity">Entity</span></td>
+          <td>P&amp;C policy systems, claims intake, GIS services</td>
+          <td>2</td>
+          <td>PCI DSS, Data residency East US 2</td>
+        </tr>
+        <tr>
+          <td><strong>LZ-Entity-03 · Health Insurance</strong></td>
+          <td>Corp</td>
+          <td><span class="badge-pill bp-entity">Entity</span></td>
+          <td>Health plans, member portals, provider networks, HIPAA data</td>
+          <td>2</td>
+          <td>HIPAA, PHI encryption, Private Endpoint only</td>
+        </tr>
+        <tr>
+          <td><strong>LZ-Entity-04 · Reinsurance</strong></td>
+          <td>Corp</td>
+          <td><span class="badge-pill bp-entity">Entity</span></td>
+          <td>Reinsurance cession, risk transfer, large risk analytics</td>
+          <td>2</td>
+          <td>Data classification, Purview integration</td>
+        </tr>
+        <tr>
+          <td><strong>LZ-Entity-05 · Commercial Lines</strong></td>
+          <td>Corp</td>
+          <td><span class="badge-pill bp-entity">Entity</span></td>
+          <td>Commercial property, fleet, liability, professional indemnity</td>
+          <td>2</td>
+          <td>PCI DSS, Audit logging, TLS 1.2+</td>
+        </tr>
+        <tr>
+          <td><strong>LZ-Entity-06 · Personal Lines</strong></td>
+          <td>Corp</td>
+          <td><span class="badge-pill bp-entity">Entity</span></td>
+          <td>Personal auto, home, travel insurance (West Europe primary)</td>
+          <td>2</td>
+          <td>GDPR data residency West Europe</td>
+        </tr>
+        <tr>
+          <td><strong>LZ-Entity-07 · Claims Management</strong></td>
+          <td>Corp</td>
+          <td><span class="badge-pill bp-entity">Entity</span></td>
+          <td>Claims processing, adjudication, fraud detection, payments</td>
+          <td>2</td>
+          <td>PCI DSS, SOC 2, Anti-fraud monitoring</td>
+        </tr>
+        <tr>
+          <td><strong>LZ-Entity-08 · Digital / InsurTech</strong></td>
+          <td>Corp</td>
+          <td><span class="badge-pill bp-entity">Entity</span></td>
+          <td>Customer apps, APIs, chatbot, telematics, AI/ML workloads</td>
+          <td>2</td>
+          <td>Container policy, WAF mandatory, API Mgmt</td>
+        </tr>
+        <tr>
+          <td><strong>LZ-Entity-09 · Investment Mgmt</strong></td>
+          <td>Corp</td>
+          <td><span class="badge-pill bp-entity">Entity</span></td>
+          <td>Asset management, investment ledger, regulatory reporting</td>
+          <td>2</td>
+          <td>Data residency, Immutable storage, RBAC strict</td>
+        </tr>
+        <tr>
+          <td><strong>LZ-Entity-10 · International Ops</strong></td>
+          <td>Corp</td>
+          <td><span class="badge-pill bp-entity">Entity</span></td>
+          <td>International markets, EMEA operations, multi-currency (West Europe)</td>
+          <td>2</td>
+          <td>GDPR, Multi-region allowed locations</td>
+        </tr>
+        <tr>
+          <td><strong>Online</strong></td>
+          <td>Landing Zones</td>
+          <td><span class="badge-pill bp-online">DMZ</span></td>
+          <td>Internet-facing workloads: App Gateway, Front Door, WAF, API Gateway</td>
+          <td>2</td>
+          <td>WAF mandatory, DDoS Protection Standard</td>
+        </tr>
+        <tr>
+          <td><strong>Sandbox</strong></td>
+          <td>InsuranceCorp</td>
+          <td><span class="badge-pill bp-sandbox">Sandbox</span></td>
+          <td>Self-service innovation, developer experimentation, no prod data</td>
+          <td>2</td>
+          <td>Auto-shutdown, Budget alerts, No VNet peering</td>
+        </tr>
+        <tr>
+          <td><strong>Decommissioned</strong></td>
+          <td>InsuranceCorp</td>
+          <td><span class="badge-pill bp-sandbox">Retire</span></td>
+          <td>Subscriptions pending cancellation after migration</td>
+          <td>0</td>
+          <td>Read-only RBAC, No new resources</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- RBAC SUMMARY -->
+  <div class="section-header">
+    <h2>RBAC Assignment Strategy</h2>
+    <p>Role assignments by management group level — least-privilege principle throughout</p>
+    <div class="section-divider"></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Scope</th><th>Role</th><th>Assigned To</th><th>Justification</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>InsuranceCorp MG</td><td>Management Group Contributor</td><td>Cloud Platform Team (AAD Group)</td><td>Top-level hierarchy management</td></tr>
+        <tr><td>InsuranceCorp MG</td><td>Security Reader</td><td>CISO Group</td><td>Security posture visibility</td></tr>
+        <tr><td>Platform MG</td><td>Contributor</td><td>Platform Engineering Team</td><td>Manage shared platform services</td></tr>
+        <tr><td>Connectivity sub</td><td>Network Contributor</td><td>Network Operations Team</td><td>Manage Virtual WAN, routes, firewalls</td></tr>
+        <tr><td>Management sub</td><td>Monitoring Contributor</td><td>SOC / SecOps Team</td><td>Manage Sentinel, Log Analytics</td></tr>
+        <tr><td>Entity LZ MG</td><td>Contributor</td><td>Entity DevOps Team (per entity)</td><td>Full workload ownership within entity boundary</td></tr>
+        <tr><td>Entity LZ MG</td><td>Reader</td><td>Internal Audit Team</td><td>Compliance and audit visibility</td></tr>
+        <tr><td>Sandbox MG</td><td>Contributor</td><td>All Developers (time-limited)</td><td>Self-service experimentation</td></tr>
+        <tr><td>Subscription level</td><td>Cost Management Reader</td><td>Finance / FinOps Team</td><td>Cost visibility per entity</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</main>
+
+<footer>
+  <div><strong>Azure Landing Zone</strong> · Insurance Group · Confidential</div>
+  <div>Management Group Hierarchy · CAF Enterprise Scale</div>
+  <div>Architecture Team · May 2026</div>
+</footer>
+</body>
+</html>

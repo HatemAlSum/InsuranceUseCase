@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Azure Policies – Insurance Group Landing Zone</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    :root {
+      --primary:#0078d4; --primary-dark:#004578; --primary-light:#deecf9;
+      --teal:#00b294; --purple:#8764b8; --orange:#d83b01;
+      --green:#107c10; --yellow:#ffb900; --red:#d13438;
+      --gray-50:#faf9f8; --gray-100:#f3f2f1; --gray-200:#edebe9;
+      --gray-400:#a19f9d; --gray-600:#605e5c; --gray-900:#201f1e;
+      --white:#ffffff;
+      --shadow:0 2px 8px rgba(0,0,0,.12); --shadow-lg:0 6px 24px rgba(0,0,0,.15);
+      --radius:6px; --radius-lg:12px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray-50);color:var(--gray-900);}
+    nav{background:var(--primary-dark);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:56px;box-shadow:var(--shadow-lg);position:sticky;top:0;z-index:100;}
+    .nav-brand{display:flex;align-items:center;gap:12px;font-size:1.05rem;font-weight:600;}
+    .nav-brand .badge{background:var(--yellow);color:var(--gray-900);font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:20px;text-transform:uppercase;}
+    .nav-links{display:flex;gap:4px;}
+    .nav-links a{color:rgba(255,255,255,.8);text-decoration:none;padding:8px 14px;border-radius:var(--radius);font-size:.88rem;font-weight:500;transition:background .2s;}
+    .nav-links a:hover,.nav-links a.active{background:rgba(255,255,255,.15);color:#fff;}
+    .page-header{background:linear-gradient(135deg,var(--primary-dark),var(--primary));color:#fff;padding:40px 48px;}
+    .page-header h1{font-size:1.9rem;font-weight:700;}
+    .page-header p{opacity:.85;margin-top:8px;font-size:.95rem;}
+    main{padding:40px 48px;}
+    .section-header{margin-bottom:24px;}
+    .section-header h2{font-size:1.3rem;font-weight:600;}
+    .section-header p{color:var(--gray-600);font-size:.88rem;margin-top:4px;}
+    .section-divider{width:48px;height:3px;background:var(--primary);border-radius:2px;margin-top:8px;}
+
+    /* STATS ROW */
+    .stats-row{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-bottom:40px;}
+    .stat-box{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);padding:16px;text-align:center;box-shadow:var(--shadow);}
+    .stat-box .num{font-size:1.8rem;font-weight:700;color:var(--primary);}
+    .stat-box .lbl{font-size:.75rem;color:var(--gray-600);margin-top:3px;}
+
+    /* INITIATIVES GRID */
+    .initiatives-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:48px;}
+    .initiative-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow);}
+    .initiative-card .ic-header{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+    .initiative-card .ic-icon{width:44px;height:44px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
+    .initiative-card .ic-title{font-size:.95rem;font-weight:700;}
+    .initiative-card .ic-sub{font-size:.76rem;color:var(--gray-600);}
+    .initiative-card .policy-list{list-style:none;display:flex;flex-direction:column;gap:6px;}
+    .initiative-card .policy-list li{font-size:.8rem;display:flex;align-items:flex-start;gap:8px;}
+    .initiative-card .policy-list li .effect{flex-shrink:0;}
+    .pill{display:inline-block;padding:1px 8px;border-radius:12px;font-size:.68rem;font-weight:700;}
+    .e-deny    {background:#fde7e9;color:#d13438;}
+    .e-audit   {background:#fff4ce;color:#7a4f01;}
+    .e-dine    {background:#dff6dd;color:#107c10;}
+    .e-modify  {background:#eff6fc;color:#0078d4;}
+    .e-append  {background:#f4ecfc;color:#8764b8;}
+
+    /* TABS */
+    .tabs{display:flex;gap:0;border-bottom:2px solid var(--gray-200);margin-bottom:28px;overflow-x:auto;}
+    .tab-btn{padding:11px 18px;font-size:.85rem;font-weight:600;cursor:pointer;border:none;background:none;color:var(--gray-600);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;}
+    .tab-btn.active{color:var(--primary);border-bottom-color:var(--primary);}
+    .tab-panel{display:none;}
+    .tab-panel.active{display:block;}
+
+    /* TABLE */
+    .table-wrap{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:40px;}
+    table{width:100%;border-collapse:collapse;}
+    thead{background:var(--primary-dark);color:#fff;}
+    thead th{padding:10px 14px;font-size:.8rem;font-weight:600;text-align:left;}
+    tbody tr{border-bottom:1px solid var(--gray-200);}
+    tbody tr:last-child{border-bottom:none;}
+    tbody tr:hover{background:var(--gray-50);}
+    tbody td{padding:9px 14px;font-size:.8rem;vertical-align:top;}
+    code{background:var(--gray-100);padding:2px 5px;border-radius:3px;font-size:.75rem;}
+
+    /* ASSIGNMENT MATRIX */
+    .matrix-wrap{overflow-x:auto;margin-bottom:40px;}
+    .matrix-table{min-width:900px;width:100%;border-collapse:collapse;background:var(--white);border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--gray-200);}
+    .matrix-table th,.matrix-table td{padding:8px 12px;font-size:.78rem;text-align:center;border:1px solid var(--gray-200);}
+    .matrix-table thead th{background:var(--primary-dark);color:#fff;font-weight:600;}
+    .matrix-table tbody th{background:var(--gray-100);font-weight:600;text-align:left;}
+    .cell-yes{color:var(--green);font-size:1rem;}
+    .cell-no{color:var(--gray-400);font-size:.9rem;}
+    .cell-ent{color:var(--primary);font-size:.9rem;}
+
+    footer{background:var(--primary-dark);color:rgba(255,255,255,.7);padding:20px 48px;font-size:.82rem;display:flex;justify-content:space-between;align-items:center;}
+    footer strong{color:#fff;}
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <i class="fa-brands fa-microsoft"></i>
+    Azure Landing Zone
+    <span class="badge">Insurance Group</span>
+  </div>
+  <div class="nav-links">
+    <a href="index.html"><i class="fa fa-house"></i> Overview</a>
+    <a href="hierarchy.html"><i class="fa fa-sitemap"></i> Hierarchy</a>
+    <a href="subscriptions.html"><i class="fa fa-layer-group"></i> Subscriptions</a>
+    <a href="network.html"><i class="fa fa-network-wired"></i> Network</a>
+    <a href="policies.html" class="active"><i class="fa fa-shield-halved"></i> Policies</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <h1><i class="fa fa-shield-halved" style="margin-right:12px;"></i>Azure Policies &amp; Governance</h1>
+  <p>52 individual policies · 9 custom initiatives · Insurance-specific guardrails · CAF Enterprise Scale baseline</p>
+</div>
+
+<main>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-box"><div class="num">9</div><div class="lbl">Policy Initiatives</div></div>
+    <div class="stat-box"><div class="num">52</div><div class="lbl">Individual Policies</div></div>
+    <div class="stat-box"><div class="num">18</div><div class="lbl">Deny Effects</div></div>
+    <div class="stat-box"><div class="num">21</div><div class="lbl">DeployIfNotExists</div></div>
+    <div class="stat-box"><div class="num">8</div><div class="lbl">Audit Only</div></div>
+    <div class="stat-box"><div class="num">5</div><div class="lbl">Modify / Append</div></div>
+  </div>
+
+  <!-- INITIATIVES OVERVIEW -->
+  <div class="section-header">
+    <h2>Policy Initiatives</h2>
+    <p>Grouped by domain — assigned at appropriate Management Group scope</p>
+    <div class="section-divider"></div>
+  </div>
+
+  <div class="initiatives-grid">
+
+    <!-- 1. Identity & Access -->
+    <div class="initiative-card">
+      <div class="ic-header">
+        <div class="ic-icon" style="background:#deecf9;color:#0078d4;"><i class="fa fa-id-badge"></i></div>
+        <div>
+          <div class="ic-title">Identity &amp; Access</div>
+          <div class="ic-sub">Assigned at: InsuranceCorp MG · 8 policies</div>
+        </div>
+      </div>
+      <ul class="policy-list">
+        <li><span class="pill e-deny effect">Deny</span> Allow only MFA-enabled accounts for privileged roles</li>
+        <li><span class="pill e-deny effect">Deny</span> Block legacy authentication protocols (Basic Auth)</li>
+        <li><span class="pill e-audit effect">Audit</span> Guest accounts with owner/contributor permissions</li>
+        <li><span class="pill e-dine effect">DINE</span> Enable Entra ID diagnostic logs to Log Analytics</li>
+        <li><span class="pill e-deny effect">Deny</span> Service principals without certificate credentials</li>
+        <li><span class="pill e-audit effect">Audit</span> Accounts without Privileged Identity Management</li>
+        <li><span class="pill e-modify effect">Modify</span> Enforce RBAC on all subscriptions (no classic roles)</li>
+        <li><span class="pill e-dine effect">DINE</span> Deploy Microsoft Entra Privileged Identity Management alerts</li>
+      </ul>
+    </div>
+
+    <!-- 2. Network Security -->
+    <div class="initiative-card">
+      <div class="ic-header">
+        <div class="ic-icon" style="background:#fce4d6;color:#d83b01;"><i class="fa fa-network-wired"></i></div>
+        <div>
+          <div class="ic-title">Network Security</div>
+          <div class="ic-sub">Assigned at: Landing Zones MG · 9 policies</div>
+        </div>
+      </div>
+      <ul class="policy-list">
+        <li><span class="pill e-deny effect">Deny</span> Public IP addresses on VMs (except Online MG)</li>
+        <li><span class="pill e-deny effect">Deny</span> VNets not peered to Virtual WAN hub</li>
+        <li><span class="pill e-deny effect">Deny</span> RDP (3389) / SSH (22) open to Internet in NSG rules</li>
+        <li><span class="pill e-dine effect">DINE</span> Deploy NSG Flow Logs to Storage Account</li>
+        <li><span class="pill e-audit effect">Audit</span> Subnets without Network Security Group</li>
+        <li><span class="pill e-deny effect">Deny</span> VNet peering to non-approved subscriptions</li>
+        <li><span class="pill e-dine effect">DINE</span> Deploy Network Watcher in all regions with VNets</li>
+        <li><span class="pill e-deny effect">Deny</span> Azure Bastion bypass – no VM public IPs in Corp MG</li>
+        <li><span class="pill e-audit effect">Audit</span> VNets without DDoS Protection Standard plan</li>
+      </ul>
+    </div>
+
+    <!-- 3. Data Protection -->
+    <div class="initiative-card">
+      <div class="ic-header">
+        <div class="ic-icon" style="background:#dff6dd;color:#107c10;"><i class="fa fa-lock"></i></div>
+        <div>
+          <div class="ic-title">Data Protection &amp; Encryption</div>
+          <div class="ic-sub">Assigned at: InsuranceCorp MG · 8 policies</div>
+        </div>
+      </div>
+      <ul class="policy-list">
+        <li><span class="pill e-deny effect">Deny</span> Storage accounts without HTTPS-only &amp; TLS 1.2+</li>
+        <li><span class="pill e-deny effect">Deny</span> Storage accounts with public blob access enabled</li>
+        <li><span class="pill e-dine effect">DINE</span> Enforce SQL Transparent Data Encryption (TDE)</li>
+        <li><span class="pill e-dine effect">DINE</span> Enable Azure Disk Encryption on all VMs</li>
+        <li><span class="pill e-deny effect">Deny</span> Key Vault without soft-delete and purge protection</li>
+        <li><span class="pill e-deny effect">Deny</span> Certificates expiring within 30 days in Key Vault</li>
+        <li><span class="pill e-modify effect">Modify</span> Enforce Customer-Managed Keys (CMK) on Cosmos DB</li>
+        <li><span class="pill e-audit effect">Audit</span> Storage accounts not using Microsoft-managed keys</li>
+      </ul>
+    </div>
+
+    <!-- 4. Logging & Monitoring -->
+    <div class="initiative-card">
+      <div class="ic-header">
+        <div class="ic-icon" style="background:#f4ecfc;color:#8764b8;"><i class="fa fa-chart-line"></i></div>
+        <div>
+          <div class="ic-title">Logging &amp; Monitoring</div>
+          <div class="ic-sub">Assigned at: InsuranceCorp MG · 8 policies</div>
+        </div>
+      </div>
+      <ul class="policy-list">
+        <li><span class="pill e-dine effect">DINE</span> Deploy diagnostic settings for Activity Log → Log Analytics</li>
+        <li><span class="pill e-dine effect">DINE</span> Deploy diagnostic settings for Key Vault → Log Analytics</li>
+        <li><span class="pill e-dine effect">DINE</span> Deploy diagnostic settings for Storage accounts</li>
+        <li><span class="pill e-dine effect">DINE</span> Deploy Log Analytics agent on Windows/Linux VMs</li>
+        <li><span class="pill e-dine effect">DINE</span> Enable Microsoft Defender for Cloud on subscriptions</li>
+        <li><span class="pill e-dine effect">DINE</span> Enable Microsoft Sentinel on Management workspace</li>
+        <li><span class="pill e-audit effect">Audit</span> Resources without diagnostic settings configured</li>
+        <li><span class="pill e-dine effect">DINE</span> Deploy Azure Monitor alert rules for critical metrics</li>
+      </ul>
+    </div>
+
+    <!-- 5. Cost & Tagging -->
+    <div class="initiative-card">
+      <div class="ic-header">
+        <div class="ic-icon" style="background:#fff4ce;color:#c7a800;"><i class="fa fa-tags"></i></div>
+        <div>
+          <div class="ic-title">Cost Management &amp; Tagging</div>
+          <div class="ic-sub">Assigned at: InsuranceCorp MG · 6 policies</div>
+        </div>
+      </div>
+      <ul class="policy-list">
+        <li><span class="pill e-deny effect">Deny</span> Resource Groups without required tags (CostCenter, Environment, Entity, Owner)</li>
+        <li><span class="pill e-append effect">Append</span> Inherit Entity tag from Resource Group to resources</li>
+        <li><span class="pill e-append effect">Append</span> Inherit CostCenter tag from subscription</li>
+        <li><span class="pill e-deny effect">Deny</span> Expensive VM SKUs in non-production subscriptions (no Mv2/L series)</li>
+        <li><span class="pill e-audit effect">Audit</span> Subscriptions without budget alerts configured</li>
+        <li><span class="pill e-dine effect">DINE</span> Deploy budget alerts at 80% / 100% thresholds</li>
+      </ul>
+    </div>
+
+    <!-- 6. Compute & VM -->
+    <div class="initiative-card">
+      <div class="ic-header">
+        <div class="ic-icon" style="background:#eff6fc;color:#004578;"><i class="fa fa-server"></i></div>
+        <div>
+          <div class="ic-title">Compute &amp; VM Hardening</div>
+          <div class="ic-sub">Assigned at: Landing Zones MG · 6 policies</div>
+        </div>
+      </div>
+      <ul class="policy-list">
+        <li><span class="pill e-deny effect">Deny</span> Unmanaged disks (require Azure Managed Disks)</li>
+        <li><span class="pill e-dine effect">DINE</span> Enable Just-In-Time VM access via Defender for Cloud</li>
+        <li><span class="pill e-dine effect">DINE</span> Enable Azure Update Manager on all VMs</li>
+        <li><span class="pill e-deny effect">Deny</span> VM extensions not on approved list</li>
+        <li><span class="pill e-audit effect">Audit</span> VMs with OS disks not encrypted</li>
+        <li><span class="pill e-dine effect">DINE</span> Deploy Guest Configuration extension for compliance</li>
+      </ul>
+    </div>
+
+    <!-- 7. Location / Data Residency -->
+    <div class="initiative-card">
+      <div class="ic-header">
+        <div class="ic-icon" style="background:#fce4d6;color:#d83b01;"><i class="fa fa-map-location-dot"></i></div>
+        <div>
+          <div class="ic-title">Data Residency &amp; Allowed Locations</div>
+          <div class="ic-sub">Assigned at: InsuranceCorp MG (with exceptions) · 3 policies</div>
+        </div>
+      </div>
+      <ul class="policy-list">
+        <li><span class="pill e-deny effect">Deny</span> Resources outside allowed regions (EUS2, WEU, EUS, NE) except DR</li>
+        <li><span class="pill e-deny effect">Deny</span> Resource Groups created in non-allowed locations</li>
+        <li><span class="pill e-audit effect">Audit</span> PaaS services with data at rest outside specified regions</li>
+        <li style="font-size:.75rem;color:var(--gray-600);margin-top:4px;"><i class="fa fa-info-circle" style="color:#0078d4;"></i> WEU-locked entities: 06, 07, 10 — Entity-level MG override ensures GDPR data residency compliance</li>
+      </ul>
+    </div>
+
+    <!-- 8. Insurance-Specific (HIPAA / PCI) -->
+    <div class="initiative-card">
+      <div class="ic-header">
+        <div class="ic-icon" style="background:#dff6dd;color:#107c10;"><i class="fa fa-hospital"></i></div>
+        <div>
+          <div class="ic-title">Insurance Compliance (HIPAA / PCI)</div>
+          <div class="ic-sub">Assigned at: Entity 03, 02, 05, 07 MGs · 6 policies</div>
+        </div>
+      </div>
+      <ul class="policy-list">
+        <li><span class="pill e-deny effect">Deny</span> PHI storage outside approved encrypted storage accounts (Entity 03)</li>
+        <li><span class="pill e-dine effect">DINE</span> Enable HIPAA audit controls – access logging for all PHI data stores</li>
+        <li><span class="pill e-deny effect">Deny</span> Payment card data in non-PCI-scoped subnets (Entity 02/05/07)</li>
+        <li><span class="pill e-dine effect">DINE</span> Deploy PCI DSS network segmentation controls (isolated subnet + NSG)</li>
+        <li><span class="pill e-audit effect">Audit</span> Compliance against Azure HIPAA/HITRUST policy initiative</li>
+        <li><span class="pill e-audit effect">Audit</span> Compliance against Azure PCI DSS v4 policy initiative</li>
+      </ul>
+    </div>
+
+    <!-- 9. Backup & BCDR -->
+    <div class="initiative-card">
+      <div class="ic-header">
+        <div class="ic-icon" style="background:#f4ecfc;color:#8764b8;"><i class="fa fa-clock-rotate-left"></i></div>
+        <div>
+          <div class="ic-title">Backup &amp; Business Continuity</div>
+          <div class="ic-sub">Assigned at: Landing Zones MG · 5 policies</div>
+        </div>
+      </div>
+      <ul class="policy-list">
+        <li><span class="pill e-dine effect">DINE</span> Configure Azure Backup on all VMs (Daily, 30-day retention)</li>
+        <li><span class="pill e-dine effect">DINE</span> Configure Azure Backup on SQL in Azure VMs</li>
+        <li><span class="pill e-audit effect">Audit</span> VMs without Backup Vault protection</li>
+        <li><span class="pill e-deny effect">Deny</span> Backup vault soft-delete disabled</li>
+        <li><span class="pill e-dine effect">DINE</span> Enable Azure Site Recovery replication for prod VMs to DR region</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- DETAILED POLICY TABLE -->
+  <div class="section-header">
+    <h2>Policy Reference – All 52 Policies</h2>
+    <p>Browse by category using the tabs below</p>
+    <div class="section-divider"></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('iam',this)">Identity &amp; IAM</button>
+    <button class="tab-btn" onclick="showTab('network',this)">Network</button>
+    <button class="tab-btn" onclick="showTab('data',this)">Data Protection</button>
+    <button class="tab-btn" onclick="showTab('monitoring',this)">Monitoring</button>
+    <button class="tab-btn" onclick="showTab('compute',this)">Compute</button>
+    <button class="tab-btn" onclick="showTab('compliance',this)">Insurance Compliance</button>
+    <button class="tab-btn" onclick="showTab('tagging',this)">Tagging &amp; Cost</button>
+  </div>
+
+  <!-- IAM -->
+  <div id="tab-iam" class="tab-panel active">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Policy Name</th><th>Effect</th><th>Scope</th><th>Description</th><th>Framework</th></tr></thead>
+        <tbody>
+          <tr><td>Require MFA for privileged roles</td><td><span class="pill e-deny">Deny</span></td><td>InsuranceCorp MG</td><td>Blocks creation of privileged role assignments for accounts without MFA claim in token</td><td>ISO 27001, CIS v8</td></tr>
+          <tr><td>Block legacy authentication</td><td><span class="pill e-deny">Deny</span></td><td>InsuranceCorp MG</td><td>Denies conditional access policies that allow legacy protocols (IMAP, POP3, SMTP Auth)</td><td>NIST 800-53 AC-17</td></tr>
+          <tr><td>Audit guest owner/contributor accounts</td><td><span class="pill e-audit">Audit</span></td><td>InsuranceCorp MG</td><td>Alerts when external (B2B) accounts hold privileged subscription roles</td><td>SOC 2 CC6</td></tr>
+          <tr><td>Entra ID diagnostic logs → LA</td><td><span class="pill e-dine">DINE</span></td><td>Management Sub</td><td>Auto-deploys diagnostic setting to stream sign-in and audit logs to central workspace</td><td>ISO 27001 A.12.4</td></tr>
+          <tr><td>Enforce PIM for all privileged roles</td><td><span class="pill e-audit">Audit</span></td><td>InsuranceCorp MG</td><td>Audits Owner/Contributor/User Access Admin assigned outside PIM (permanent assignments)</td><td>CIS v8 5.1</td></tr>
+          <tr><td>No classic administrator roles</td><td><span class="pill e-modify">Modify</span></td><td>InsuranceCorp MG</td><td>Removes legacy Co-Administrator and Service Administrator roles during remediation</td><td>ASB v3 PA-7</td></tr>
+          <tr><td>SPN with certificate only</td><td><span class="pill e-deny">Deny</span></td><td>InsuranceCorp MG</td><td>Denies service principal creation with only password credentials (requires cert or FIDO2)</td><td>CIS v8 3.3</td></tr>
+          <tr><td>Deploy PIM alerts</td><td><span class="pill e-dine">DINE</span></td><td>InsuranceCorp MG</td><td>Deploys alert rules for PIM permanent assignment, role activation without justification</td><td>NIST 800-53 AC-6</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- NETWORK -->
+  <div id="tab-network" class="tab-panel">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Policy Name</th><th>Effect</th><th>Scope</th><th>Description</th><th>Framework</th></tr></thead>
+        <tbody>
+          <tr><td>Deny public IPs on VMs</td><td><span class="pill e-deny">Deny</span></td><td>Corp MG (excludes Online)</td><td>Blocks NIC-level public IP association. All internet access via Azure Firewall only.</td><td>NIST 800-53 SC-7</td></tr>
+          <tr><td>VNet must be peered to vWAN</td><td><span class="pill e-deny">Deny</span></td><td>Landing Zones MG</td><td>VNets that are not connected to Virtual WAN hub are blocked — prevents isolated shadow networks</td><td>ASB v3 NS-4</td></tr>
+          <tr><td>Block RDP/SSH from Internet</td><td><span class="pill e-deny">Deny</span></td><td>Landing Zones MG</td><td>Denies NSG rules permitting TCP/3389 or TCP/22 from source 0.0.0.0/0 or Internet</td><td>CIS v8 4.2</td></tr>
+          <tr><td>Deploy NSG Flow Logs</td><td><span class="pill e-dine">DINE</span></td><td>Landing Zones MG</td><td>Auto-configures NSG flow log v2 targeting Storage Account + Traffic Analytics workspace</td><td>ISO 27001 A.12.4</td></tr>
+          <tr><td>NSG required on subnets</td><td><span class="pill e-audit">Audit</span></td><td>Landing Zones MG</td><td>Audits all subnets (excluding GW subnets) that do not have an NSG attached</td><td>ASB v3 NS-2</td></tr>
+          <tr><td>No unauthorised VNet peering</td><td><span class="pill e-deny">Deny</span></td><td>Landing Zones MG</td><td>Prevents spoke-to-spoke direct peering — all traffic must flow through vWAN hub Firewall</td><td>NIST 800-53 SC-7</td></tr>
+          <tr><td>Deploy Network Watcher</td><td><span class="pill e-dine">DINE</span></td><td>InsuranceCorp MG</td><td>Ensures Network Watcher instance exists in every region where VNets are deployed</td><td>ASB v3 LT-3</td></tr>
+          <tr><td>No Bastion bypass (no VM public IPs in Corp)</td><td><span class="pill e-deny">Deny</span></td><td>Corp MG</td><td>Enforces Azure Bastion as the only administrative access path to IaaS VMs</td><td>CIS v8 4.2</td></tr>
+          <tr><td>DDoS Protection Standard required</td><td><span class="pill e-audit">Audit</span></td><td>Connectivity MG</td><td>Audits Virtual Network resources not associated with DDoS Protection plan</td><td>NIST 800-53 SI-2</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- DATA PROTECTION -->
+  <div id="tab-data" class="tab-panel">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Policy Name</th><th>Effect</th><th>Scope</th><th>Description</th><th>Framework</th></tr></thead>
+        <tbody>
+          <tr><td>Storage HTTPS-only + TLS 1.2</td><td><span class="pill e-deny">Deny</span></td><td>InsuranceCorp MG</td><td>Blocks storage account creation with supportsHttpsTrafficOnly=false or minTlsVersion &lt; TLS1_2</td><td>PCI DSS 4.2.1</td></tr>
+          <tr><td>No public blob access</td><td><span class="pill e-deny">Deny</span></td><td>InsuranceCorp MG</td><td>Denies storage accounts with allowBlobPublicAccess=true — prevents accidental data exposure</td><td>CIS v8 3.5</td></tr>
+          <tr><td>SQL TDE enforcement</td><td><span class="pill e-dine">DINE</span></td><td>Landing Zones MG</td><td>Deploys TDE policy on Azure SQL and SQL Managed Instances. Remediates non-compliant resources.</td><td>HIPAA §164.312(a)(2)</td></tr>
+          <tr><td>VM disk encryption (ADE)</td><td><span class="pill e-dine">DINE</span></td><td>Landing Zones MG</td><td>Deploys Azure Disk Encryption via VM extension. Key stored in entity Key Vault.</td><td>ISO 27001 A.10.1</td></tr>
+          <tr><td>Key Vault soft-delete + purge protection</td><td><span class="pill e-deny">Deny</span></td><td>InsuranceCorp MG</td><td>Blocks Key Vault provisioning without softDelete:true and enablePurgeProtection:true</td><td>CIS v8 3.4, ASB v3</td></tr>
+          <tr><td>Certificate expiry alert (30 days)</td><td><span class="pill e-deny">Deny</span></td><td>InsuranceCorp MG</td><td>Audits/denies certificates in Key Vault expiring within the next 30 days without renewal</td><td>PCI DSS 4.2.1</td></tr>
+          <tr><td>Cosmos DB CMK enforcement</td><td><span class="pill e-modify">Modify</span></td><td>Entity 03, 07 MGs</td><td>Requires Customer-Managed Keys for Cosmos DB accounts handling PHI or financial data</td><td>HIPAA, NIST 800-53</td></tr>
+          <tr><td>Audit storage without CMK</td><td><span class="pill e-audit">Audit</span></td><td>Entity 03, 09 MGs</td><td>Identifies storage accounts in sensitive entities not using Customer-Managed Keys</td><td>HIPAA §164.312</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MONITORING -->
+  <div id="tab-monitoring" class="tab-panel">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Policy Name</th><th>Effect</th><th>Scope</th><th>Description</th><th>Framework</th></tr></thead>
+        <tbody>
+          <tr><td>Activity Log → Log Analytics</td><td><span class="pill e-dine">DINE</span></td><td>InsuranceCorp MG</td><td>Configures subscription-level diagnostic setting to forward Activity Log to central workspace</td><td>SOC 2 CC7.2</td></tr>
+          <tr><td>Key Vault diagnostic logs</td><td><span class="pill e-dine">DINE</span></td><td>InsuranceCorp MG</td><td>Deploys Key Vault diagnostic setting — AuditEvent, AllMetrics to Log Analytics</td><td>PCI DSS 10.2</td></tr>
+          <tr><td>Storage diagnostic settings</td><td><span class="pill e-dine">DINE</span></td><td>InsuranceCorp MG</td><td>Enables storage account logging (Read, Write, Delete) to Log Analytics for auditing</td><td>HIPAA §164.312</td></tr>
+          <tr><td>Deploy Log Analytics agent</td><td><span class="pill e-dine">DINE</span></td><td>Landing Zones MG</td><td>Auto-installs Azure Monitor Agent (AMA) on Windows and Linux VMs via VM extension</td><td>ISO 27001 A.12.4</td></tr>
+          <tr><td>Enable Defender for Cloud</td><td><span class="pill e-dine">DINE</span></td><td>InsuranceCorp MG</td><td>Enables Defender for Cloud Standard on all entity subscriptions (Servers, SQL, Storage, Containers)</td><td>ASB v3, CIS v8</td></tr>
+          <tr><td>Enable Microsoft Sentinel</td><td><span class="pill e-dine">DINE</span></td><td>Management Sub</td><td>Deploys Sentinel on central Log Analytics workspace with insurance-specific analytic rules</td><td>NIST 800-53 SI-4</td></tr>
+          <tr><td>Audit resources without diagnostics</td><td><span class="pill e-audit">Audit</span></td><td>InsuranceCorp MG</td><td>Identifies any resource type that supports diagnostic settings but has none configured</td><td>SOC 2, ISO 27001</td></tr>
+          <tr><td>Deploy Azure Monitor alert rules</td><td><span class="pill e-dine">DINE</span></td><td>Management MG</td><td>Creates metric alerts for CPU &gt;90%, Disk &gt;85%, Failed logins &gt;10, Security Alerts</td><td>ASB v3 LT-5</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- COMPUTE -->
+  <div id="tab-compute" class="tab-panel">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Policy Name</th><th>Effect</th><th>Scope</th><th>Description</th><th>Framework</th></tr></thead>
+        <tbody>
+          <tr><td>Require managed disks</td><td><span class="pill e-deny">Deny</span></td><td>Landing Zones MG</td><td>Blocks VMs created with unmanaged disks — all OS and data disks must be Azure Managed Disks</td><td>CIS v8 6.1</td></tr>
+          <tr><td>Enable JIT VM Access</td><td><span class="pill e-dine">DINE</span></td><td>Landing Zones MG</td><td>Configures Defender for Cloud Just-In-Time access policy on all VMs with management ports</td><td>CIS v8 4.2</td></tr>
+          <tr><td>Enable Update Manager</td><td><span class="pill e-dine">DINE</span></td><td>Landing Zones MG</td><td>Enrols all VMs in Azure Update Manager with maintenance schedule (Sunday 02:00 UTC)</td><td>NIST 800-53 SI-2</td></tr>
+          <tr><td>Approved VM extensions only</td><td><span class="pill e-deny">Deny</span></td><td>Landing Zones MG</td><td>Blocks VM extension installation unless on approved allowlist (AMA, ADE, GCExt, Backup, ASR)</td><td>ASB v3 ES-3</td></tr>
+          <tr><td>Audit unencrypted VM OS disks</td><td><span class="pill e-audit">Audit</span></td><td>Landing Zones MG</td><td>Identifies VMs where OS disk does not have Azure Disk Encryption enabled</td><td>PCI DSS 3.5</td></tr>
+          <tr><td>Deploy Guest Configuration</td><td><span class="pill e-dine">DINE</span></td><td>Landing Zones MG</td><td>Deploys Guest Configuration extension to measure OS baseline compliance (CIS benchmarks)</td><td>CIS v8, ASB v3</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- COMPLIANCE -->
+  <div id="tab-compliance" class="tab-panel">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Policy Name</th><th>Effect</th><th>Scope</th><th>Framework</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>PHI storage must be encrypted with CMK</td><td><span class="pill e-deny">Deny</span></td><td>Entity 03 MG</td><td>HIPAA §164.312(a)(2)(iv)</td><td>Blocks health data storage without customer-managed encryption keys</td></tr>
+          <tr><td>PHI access logging mandatory</td><td><span class="pill e-dine">DINE</span></td><td>Entity 03 MG</td><td>HIPAA §164.312(b)</td><td>Deploys comprehensive audit logging for all read/write access to health data stores</td></tr>
+          <tr><td>PCI payment subnet isolation</td><td><span class="pill e-deny">Deny</span></td><td>Entity 02, 05, 07 MGs</td><td>PCI DSS Req. 1.3</td><td>Requires payment-processing subnets to have restrictive NSG and no default routes to internet</td></tr>
+          <tr><td>PCI network segmentation controls</td><td><span class="pill e-dine">DINE</span></td><td>Entity 07 MG (Claims)</td><td>PCI DSS Req. 1.2</td><td>Auto-deploys NSG rules isolating cardholder data environment subnets</td></tr>
+          <tr><td>Azure HIPAA/HITRUST initiative</td><td><span class="pill e-audit">Audit</span></td><td>Entity 03 MG</td><td>HIPAA / HITRUST</td><td>Built-in initiative (ID: 1ee18e89-4c3c-4e4b-9f46-9fc8bc33f81f) with 200+ controls</td></tr>
+          <tr><td>Azure PCI DSS v4 initiative</td><td><span class="pill e-audit">Audit</span></td><td>Entity 02, 05, 07 MGs</td><td>PCI DSS v4.0</td><td>Built-in initiative assessing PCI DSS compliance across compute, storage, and network</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAGGING -->
+  <div id="tab-tagging" class="tab-panel">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Policy Name</th><th>Effect</th><th>Required Tag(s)</th><th>Scope</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>Require CostCenter tag on RG</td><td><span class="pill e-deny">Deny</span></td><td><code>CostCenter</code></td><td>InsuranceCorp MG</td><td>Blocks Resource Group creation if CostCenter tag is missing or empty</td></tr>
+          <tr><td>Require Environment tag on RG</td><td><span class="pill e-deny">Deny</span></td><td><code>Environment</code></td><td>InsuranceCorp MG</td><td>Allowed values: Production, NonProduction, Sandbox, DR</td></tr>
+          <tr><td>Require Entity tag on RG</td><td><span class="pill e-deny">Deny</span></td><td><code>Entity</code></td><td>InsuranceCorp MG</td><td>Blocks RG creation without Entity tag (validated against allowed values list)</td></tr>
+          <tr><td>Require Owner tag on RG</td><td><span class="pill e-deny">Deny</span></td><td><code>Owner</code></td><td>InsuranceCorp MG</td><td>Owner must be a valid email address matching insgroup.com domain</td></tr>
+          <tr><td>Inherit Entity tag from RG</td><td><span class="pill e-append">Append</span></td><td><code>Entity</code></td><td>InsuranceCorp MG</td><td>Automatically appends Entity tag to all resources matching parent RG value</td></tr>
+          <tr><td>Inherit CostCenter from subscription</td><td><span class="pill e-append">Append</span></td><td><code>CostCenter</code></td><td>InsuranceCorp MG</td><td>Propagates CostCenter subscription-level tag down to all child Resource Groups</td></tr>
+          <tr><td>Block expensive SKUs in NonProd</td><td><span class="pill e-deny">Deny</span></td><td>–</td><td>Corp MG (nprd only)</td><td>Denies Mv2, Lsv3, M-series VM SKUs in non-production subscriptions to control cost</td></tr>
+          <tr><td>Deploy budget alerts</td><td><span class="pill e-dine">DINE</span></td><td>–</td><td>All entity subs</td><td>Deploys Cost Management budgets (entity-defined) with alerts at 80% and 100% threshold</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ASSIGNMENT MATRIX -->
+  <div class="section-header" style="margin-top:48px;">
+    <h2>Policy Initiative Assignment Matrix</h2>
+    <p>Which initiatives apply at which management group scope</p>
+    <div class="section-divider"></div>
+  </div>
+  <div class="matrix-wrap">
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th style="text-align:left;min-width:180px;">Initiative</th>
+          <th>InsuranceCorp MG</th>
+          <th>Platform MG</th>
+          <th>Landing Zones MG</th>
+          <th>Corp MG</th>
+          <th>Entity MGs (All)</th>
+          <th>Entity 03 (Health)</th>
+          <th>Entity 02/05/07 (PCI)</th>
+          <th>Online MG</th>
+          <th>Sandbox MG</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>Identity &amp; Access</th>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+        </tr>
+        <tr>
+          <th>Network Security</th>
+          <td><span class="cell-no">–</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-ent">Modified</span></td>
+          <td><span class="cell-ent">Relaxed</span></td>
+        </tr>
+        <tr>
+          <th>Data Protection</th>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-no">–</span></td>
+        </tr>
+        <tr>
+          <th>Logging &amp; Monitoring</th>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-ent">Audit only</span></td>
+        </tr>
+        <tr>
+          <th>Cost &amp; Tagging</th>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-ent">Tagging only</span></td>
+        </tr>
+        <tr>
+          <th>Compute Hardening</th>
+          <td><span class="cell-no">–</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-ent">Relaxed</span></td>
+        </tr>
+        <tr>
+          <th>Data Residency</th>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-no">–</span></td>
+        </tr>
+        <tr>
+          <th>HIPAA / PCI Compliance</th>
+          <td><span class="cell-no">–</span></td>
+          <td><span class="cell-no">–</span></td>
+          <td><span class="cell-no">–</span></td>
+          <td><span class="cell-no">–</span></td>
+          <td><span class="cell-no">–</span></td>
+          <td><span class="cell-yes">✔ HIPAA</span></td>
+          <td><span class="cell-yes">✔ PCI DSS</span></td>
+          <td><span class="cell-no">–</span></td>
+          <td><span class="cell-no">–</span></td>
+        </tr>
+        <tr>
+          <th>Backup &amp; BCDR</th>
+          <td><span class="cell-no">–</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-yes">✔</span></td>
+          <td><span class="cell-no">–</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</main>
+
+<footer>
+  <div><strong>Azure Landing Zone</strong> · Insurance Group · Confidential</div>
+  <div>Azure Policies &amp; Governance · 52 Policies · 9 Initiatives</div>
+  <div>Architecture Team · May 2026</div>
+</footer>
+
+<script>
+  function showTab(name, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>

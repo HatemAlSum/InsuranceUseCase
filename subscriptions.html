@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subscription Catalogue – Insurance Group</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    :root {
+      --primary:#0078d4; --primary-dark:#004578; --primary-light:#deecf9;
+      --teal:#00b294; --purple:#8764b8; --orange:#d83b01;
+      --green:#107c10; --yellow:#ffb900; --red:#d13438;
+      --gray-50:#faf9f8; --gray-100:#f3f2f1; --gray-200:#edebe9;
+      --gray-400:#a19f9d; --gray-600:#605e5c; --gray-900:#201f1e;
+      --white:#ffffff;
+      --shadow:0 2px 8px rgba(0,0,0,.12); --shadow-lg:0 6px 24px rgba(0,0,0,.15);
+      --radius:6px; --radius-lg:12px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray-50);color:var(--gray-900);}
+    nav{background:var(--primary-dark);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:56px;box-shadow:var(--shadow-lg);position:sticky;top:0;z-index:100;}
+    .nav-brand{display:flex;align-items:center;gap:12px;font-size:1.05rem;font-weight:600;}
+    .nav-brand .badge{background:var(--yellow);color:var(--gray-900);font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:20px;text-transform:uppercase;}
+    .nav-links{display:flex;gap:4px;}
+    .nav-links a{color:rgba(255,255,255,.8);text-decoration:none;padding:8px 14px;border-radius:var(--radius);font-size:.88rem;font-weight:500;transition:background .2s;}
+    .nav-links a:hover,.nav-links a.active{background:rgba(255,255,255,.15);color:#fff;}
+    .page-header{background:linear-gradient(135deg,var(--primary-dark),var(--primary));color:#fff;padding:40px 48px;}
+    .page-header h1{font-size:1.9rem;font-weight:700;}
+    .page-header p{opacity:.85;margin-top:8px;font-size:.95rem;}
+    main{padding:40px 48px;}
+    .section-header{margin-bottom:24px;}
+    .section-header h2{font-size:1.3rem;font-weight:600;}
+    .section-header p{color:var(--gray-600);font-size:.88rem;margin-top:4px;}
+    .section-divider{width:48px;height:3px;background:var(--primary);border-radius:2px;margin-top:8px;}
+
+    /* NAMING CONVENTION CARD */
+    .naming-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:28px 32px;margin-bottom:40px;box-shadow:var(--shadow);}
+    .naming-card h3{font-size:1.1rem;font-weight:600;margin-bottom:16px;color:var(--primary-dark);}
+    .naming-formula{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-bottom:20px;}
+    .seg{padding:8px 14px;border-radius:var(--radius);font-size:.9rem;font-weight:700;font-family:monospace;}
+    .seg-sep{color:var(--gray-600);font-size:1.1rem;font-weight:300;}
+    .s-org    {background:#004578;color:#fff;}
+    .s-entity {background:#0078d4;color:#fff;}
+    .s-env    {background:#107c10;color:#fff;}
+    .s-region {background:#d83b01;color:#fff;}
+    .s-seq    {background:#8764b8;color:#fff;}
+
+    .naming-legend{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:16px;}
+    .naming-legend-item{border:1px solid var(--gray-200);border-radius:var(--radius);padding:12px;}
+    .naming-legend-item .seg-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600);margin-bottom:6px;}
+    .naming-legend-item .seg-values{font-size:.78rem;color:var(--gray-900);}
+    .naming-legend-item .seg-values code{background:var(--gray-100);padding:1px 5px;border-radius:3px;font-size:.75rem;}
+
+    .example-bar{background:var(--primary-light);border-radius:var(--radius);padding:12px 16px;margin-top:16px;font-family:monospace;font-size:.9rem;color:var(--primary-dark);}
+    .example-bar span{font-weight:700;}
+
+    /* TABS */
+    .tabs{display:flex;gap:0;border-bottom:2px solid var(--gray-200);margin-bottom:28px;}
+    .tab-btn{padding:12px 20px;font-size:.88rem;font-weight:600;cursor:pointer;border:none;background:none;color:var(--gray-600);border-bottom:3px solid transparent;margin-bottom:-2px;transition:color .2s;}
+    .tab-btn.active{color:var(--primary);border-bottom-color:var(--primary);}
+    .tab-panel{display:none;}
+    .tab-panel.active{display:block;}
+
+    /* TABLE */
+    .table-wrap{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:40px;}
+    table{width:100%;border-collapse:collapse;}
+    thead{background:var(--primary-dark);color:#fff;}
+    thead th{padding:11px 14px;font-size:.8rem;font-weight:600;text-align:left;}
+    tbody tr{border-bottom:1px solid var(--gray-200);}
+    tbody tr:last-child{border-bottom:none;}
+    tbody tr:hover{background:var(--gray-50);}
+    tbody td{padding:9px 14px;font-size:.8rem;}
+    .sub-name{font-family:monospace;font-size:.82rem;font-weight:600;color:var(--primary-dark);}
+    .pill{display:inline-block;padding:2px 9px;border-radius:12px;font-size:.7rem;font-weight:600;}
+    .p-prod {background:#dff6dd;color:#107c10;}
+    .p-nprd {background:#fff4ce;color:#7a4f01;}
+    .p-sbx  {background:#f3f2f1;color:#605e5c;}
+    .p-eus2 {background:#deecf9;color:#004578;}
+    .p-weu  {background:#eff6fc;color:#004578;}
+    .p-plat {background:#f4ecfc;color:#8764b8;}
+
+    /* TAGGING */
+    .tag-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:40px;}
+    .tag-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);padding:16px 20px;box-shadow:var(--shadow);}
+    .tag-card .tag-key{font-family:monospace;font-size:.82rem;font-weight:700;color:var(--primary);margin-bottom:6px;}
+    .tag-card .tag-example{font-family:monospace;font-size:.75rem;background:var(--primary-light);color:var(--primary-dark);padding:3px 8px;border-radius:3px;display:inline-block;margin-bottom:6px;}
+    .tag-card .tag-desc{font-size:.78rem;color:var(--gray-600);}
+    .required-badge{font-size:.65rem;font-weight:700;background:var(--red);color:#fff;padding:1px 6px;border-radius:3px;vertical-align:middle;margin-left:6px;}
+
+    footer{background:var(--primary-dark);color:rgba(255,255,255,.7);padding:20px 48px;font-size:.82rem;display:flex;justify-content:space-between;align-items:center;}
+    footer strong{color:#fff;}
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <i class="fa-brands fa-microsoft"></i>
+    Azure Landing Zone
+    <span class="badge">Insurance Group</span>
+  </div>
+  <div class="nav-links">
+    <a href="index.html"><i class="fa fa-house"></i> Overview</a>
+    <a href="hierarchy.html"><i class="fa fa-sitemap"></i> Hierarchy</a>
+    <a href="subscriptions.html" class="active"><i class="fa fa-layer-group"></i> Subscriptions</a>
+    <a href="network.html"><i class="fa fa-network-wired"></i> Network</a>
+    <a href="policies.html"><i class="fa fa-shield-halved"></i> Policies</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <h1><i class="fa fa-layer-group" style="margin-right:12px;"></i>Subscription Catalogue</h1>
+  <p>33 subscriptions across 10 entities · Naming convention · Tagging strategy · Environment breakdown</p>
+</div>
+
+<main>
+
+  <!-- NAMING CONVENTION -->
+  <div class="section-header">
+    <h2>Subscription Naming Convention</h2>
+    <p>Consistent, machine-parseable names enabling automated governance and cost allocation</p>
+    <div class="section-divider"></div>
+  </div>
+
+  <div class="naming-card">
+    <h3>Format</h3>
+    <div class="naming-formula">
+      <span class="seg s-org">org</span>
+      <span class="seg-sep">-</span>
+      <span class="seg s-entity">entity</span>
+      <span class="seg-sep">-</span>
+      <span class="seg s-env">env</span>
+      <span class="seg-sep">-</span>
+      <span class="seg s-region">region</span>
+      <span class="seg-sep">-</span>
+      <span class="seg s-seq">seq</span>
+    </div>
+    <div class="example-bar">
+      Example: <span>ins</span>-<span>ent03</span>-<span>prod</span>-<span>eus2</span>-<span>001</span>
+      &nbsp;&nbsp;→&nbsp;&nbsp;InsuranceCorp · Entity 03 Health Insurance · Production · East US 2 · First subscription
+    </div>
+    <div class="naming-legend">
+      <div class="naming-legend-item">
+        <div class="seg-label" style="color:#004578;">org</div>
+        <div class="seg-values">Org prefix<br/><code>ins</code></div>
+      </div>
+      <div class="naming-legend-item">
+        <div class="seg-label" style="color:#0078d4;">entity</div>
+        <div class="seg-values">
+          <code>conn</code> Connectivity<br/>
+          <code>idnt</code> Identity<br/>
+          <code>mgmt</code> Management<br/>
+          <code>ent01</code>–<code>ent10</code> Entities<br/>
+          <code>online</code> DMZ<br/>
+          <code>sbx</code> Sandbox
+        </div>
+      </div>
+      <div class="naming-legend-item">
+        <div class="seg-label" style="color:#107c10;">env</div>
+        <div class="seg-values">
+          <code>prod</code> Production<br/>
+          <code>nprd</code> Non-Production<br/>
+          <code>dev</code> Developer Sandbox<br/>
+          <code>uat</code> UAT (future)
+        </div>
+      </div>
+      <div class="naming-legend-item">
+        <div class="seg-label" style="color:#d83b01;">region</div>
+        <div class="seg-values">
+          <code>eus2</code> East US 2<br/>
+          <code>weu</code> West Europe<br/>
+          <code>sea</code> SE Asia (future)<br/>
+          <code>aue</code> Australia East (future)
+        </div>
+      </div>
+      <div class="naming-legend-item">
+        <div class="seg-label" style="color:#8764b8;">seq</div>
+        <div class="seg-values">
+          3-digit sequence<br/>
+          <code>001</code>, <code>002</code>, …<br/>
+          Allows multiple subs per slot
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBSCRIPTION TABS -->
+  <div class="section-header">
+    <h2>Subscription List</h2>
+    <p>All 33 subscriptions across platform, entity landing zones, and sandbox</p>
+    <div class="section-divider"></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('platform',this)">Platform (4)</button>
+    <button class="tab-btn" onclick="showTab('entities-eus2',this)">Entities – East US 2 (14)</button>
+    <button class="tab-btn" onclick="showTab('entities-weu',this)">Entities – West Europe (12)</button>
+    <button class="tab-btn" onclick="showTab('online',this)">Online / DMZ (2)</button>
+    <button class="tab-btn" onclick="showTab('sandbox',this)">Sandbox (2)</button>
+  </div>
+
+  <!-- PLATFORM -->
+  <div id="tab-platform" class="tab-panel active">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Subscription Name</th><th>Env</th><th>Region</th><th>Management Group</th><th>Purpose</th><th>Key Services</th><th>Approx. Monthly Cost</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="sub-name">ins-conn-prod-eus2-001</span></td>
+            <td><span class="pill p-prod">prod</span></td>
+            <td><span class="pill p-eus2">East US 2</span></td>
+            <td>Connectivity</td>
+            <td>Primary network hub, Virtual WAN, Azure Firewall</td>
+            <td>Virtual WAN, Azure Firewall Premium, ExpressRoute GW, Private DNS, DDoS Std</td>
+            <td>~$8,000</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-conn-prod-weu-001</span></td>
+            <td><span class="pill p-prod">prod</span></td>
+            <td><span class="pill p-weu">West Europe</span></td>
+            <td>Connectivity</td>
+            <td>Secondary network hub West Europe</td>
+            <td>Virtual WAN Hub, Azure Firewall Premium, ExpressRoute GW, Private DNS</td>
+            <td>~$6,500</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-idnt-prod-eus2-001</span></td>
+            <td><span class="pill p-prod">prod</span></td>
+            <td><span class="pill p-eus2">East US 2</span></td>
+            <td>Identity</td>
+            <td>AD DS DCs, Entra ID Private Access, PAM, Certificates</td>
+            <td>Azure VMs (AD DS), Entra ID P2, Key Vault (PKI), Backup</td>
+            <td>~$2,200</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-mgmt-prod-eus2-001</span></td>
+            <td><span class="pill p-prod">prod</span></td>
+            <td><span class="pill p-eus2">East US 2</span></td>
+            <td>Management</td>
+            <td>Centralised logging, SIEM, monitoring, patching</td>
+            <td>Log Analytics (500GB/day), Sentinel, Azure Monitor, Update Manager, Automation</td>
+            <td>~$5,500</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ENTITIES EUS2 -->
+  <div id="tab-entities-eus2" class="tab-panel">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Subscription Name</th><th>Env</th><th>Entity</th><th>VNet CIDR</th><th>Key Workloads</th><th>Compliance</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="sub-name">ins-ent01-prod-eus2-001</span></td>
+            <td><span class="pill p-prod">prod</span></td>
+            <td>Entity 01 · Life Insurance</td>
+            <td><code>10.1.0.0/16</code></td>
+            <td>Policy mgmt, Actuarial, Reporting, Data warehouse</td>
+            <td>HIPAA, ISO 27001</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-ent01-nprd-eus2-001</span></td>
+            <td><span class="pill p-nprd">nprd</span></td>
+            <td>Entity 01 · Life Insurance</td>
+            <td><code>172.16.1.0/20</code></td>
+            <td>Dev, Test, UAT environments</td>
+            <td>HIPAA, ISO 27001</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-ent02-prod-eus2-001</span></td>
+            <td><span class="pill p-prod">prod</span></td>
+            <td>Entity 02 · Property &amp; Casualty</td>
+            <td><code>10.2.0.0/16</code></td>
+            <td>Policy systems, GIS, Claims intake, Document mgmt</td>
+            <td>PCI DSS, SOC 2</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-ent02-nprd-eus2-001</span></td>
+            <td><span class="pill p-nprd">nprd</span></td>
+            <td>Entity 02 · Property &amp; Casualty</td>
+            <td><code>172.16.2.0/20</code></td>
+            <td>Dev, Test, UAT environments</td>
+            <td>PCI DSS, SOC 2</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-ent03-prod-eus2-001</span></td>
+            <td><span class="pill p-prod">prod</span></td>
+            <td>Entity 03 · Health Insurance</td>
+            <td><code>10.3.0.0/16</code></td>
+            <td>Member portal, Provider directory, Claims processing, PHI data</td>
+            <td>HIPAA/HITECH, SOC 2</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-ent03-nprd-eus2-001</span></td>
+            <td><span class="pill p-nprd">nprd</span></td>
+            <td>Entity 03 · Health Insurance</td>
+            <td><code>172.16.3.0/20</code></td>
+            <td>Dev, Test, UAT (anonymised data only)</td>
+            <td>HIPAA/HITECH</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-ent04-prod-eus2-001</span></td>
+            <td><span class="pill p-prod">prod</span></td>
+            <td>Entity 04 · Reinsurance</td>
+            <td><code>10.4.0.0/16</code></td>
+            <td>Cession systems, Risk analytics, Regulatory reporting</td>
+            <td>SOC 2, ISO 27001</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-ent04-nprd-eus2-001</span></td>
+            <td><span class="pill p-nprd">nprd</span></td>
+            <td>Entity 04 · Reinsurance</td>
+            <td><code>172.16.4.0/20</code></td>
+            <td>Dev, Test</td>
+            <td>SOC 2</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-ent05-prod-eus2-001</span></td>
+            <td><span class="pill p-prod">prod</span></td>
+            <td>Entity 05 · Commercial Lines</td>
+            <td><code>10.5.0.0/16</code></td>
+            <td>Fleet, Liability, Broker portal, Document management</td>
+            <td>PCI DSS, SOC 2</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-ent05-nprd-eus2-001</span></td>
+            <td><span class="pill p-nprd">nprd</span></td>
+            <td>Entity 05 · Commercial Lines</td>
+            <td><code>172.16.5.0/20</code></td>
+            <td>Dev, Test, UAT</td>
+            <td>PCI DSS</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-ent08-prod-eus2-001</span></td>
+            <td><span class="pill p-prod">prod</span></td>
+            <td>Entity 08 · Digital / InsurTech</td>
+            <td><code>10.8.0.0/16</code></td>
+            <td>Customer apps, APIs, Chatbot, AI/ML, Telematics, AKS</td>
+            <td>SOC 2, ISO 27001</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-ent08-nprd-eus2-001</span></td>
+            <td><span class="pill p-nprd">nprd</span></td>
+            <td>Entity 08 · Digital / InsurTech</td>
+            <td><code>172.16.8.0/20</code></td>
+            <td>Dev, Test, CI/CD pipelines</td>
+            <td>SOC 2</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-ent09-prod-eus2-001</span></td>
+            <td><span class="pill p-prod">prod</span></td>
+            <td>Entity 09 · Investment Mgmt</td>
+            <td><code>10.9.0.0/16</code></td>
+            <td>Asset mgmt, Investment ledger, Regulatory reporting, Immutable storage</td>
+            <td>SOC 2, NIST 800-53</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-ent09-nprd-eus2-001</span></td>
+            <td><span class="pill p-nprd">nprd</span></td>
+            <td>Entity 09 · Investment Mgmt</td>
+            <td><code>172.16.9.0/20</code></td>
+            <td>Dev, Test</td>
+            <td>SOC 2</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ENTITIES WEU -->
+  <div id="tab-entities-weu" class="tab-panel">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Subscription Name</th><th>Env</th><th>Entity</th><th>VNet CIDR</th><th>Key Workloads</th><th>Compliance</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="sub-name">ins-ent06-prod-weu-001</span></td>
+            <td><span class="pill p-prod">prod</span></td>
+            <td>Entity 06 · Personal Lines</td>
+            <td><code>10.6.0.0/16</code></td>
+            <td>Auto, Home, Travel insurance, EMEA customer portal</td>
+            <td>GDPR, SOC 2</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-ent06-nprd-weu-001</span></td>
+            <td><span class="pill p-nprd">nprd</span></td>
+            <td>Entity 06 · Personal Lines</td>
+            <td><code>172.17.6.0/20</code></td>
+            <td>Dev, Test</td>
+            <td>GDPR</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-ent07-prod-weu-001</span></td>
+            <td><span class="pill p-prod">prod</span></td>
+            <td>Entity 07 · Claims Management</td>
+            <td><code>10.7.0.0/16</code></td>
+            <td>Claims processing, Adjudication, Fraud detection, Payments</td>
+            <td>PCI DSS, SOC 2, GDPR</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-ent07-nprd-weu-001</span></td>
+            <td><span class="pill p-nprd">nprd</span></td>
+            <td>Entity 07 · Claims Management</td>
+            <td><code>172.17.7.0/20</code></td>
+            <td>Dev, Test, Fraud model training</td>
+            <td>PCI DSS, GDPR</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-ent10-prod-weu-001</span></td>
+            <td><span class="pill p-prod">prod</span></td>
+            <td>Entity 10 · International Ops</td>
+            <td><code>10.11.0.0/16</code></td>
+            <td>EMEA headquarters, Multi-currency, Regulatory reporting</td>
+            <td>GDPR, SOC 2, ISO 27001</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-ent10-nprd-weu-001</span></td>
+            <td><span class="pill p-nprd">nprd</span></td>
+            <td>Entity 10 · International Ops</td>
+            <td><code>172.17.11.0/20</code></td>
+            <td>Dev, Test, UAT</td>
+            <td>GDPR</td>
+          </tr>
+          <!-- DR subscriptions West Europe -->
+          <tr>
+            <td><span class="sub-name">ins-ent01-dr-weu-001</span></td>
+            <td><span class="pill p-prod">dr</span></td>
+            <td>Entity 01 · Life Insurance DR</td>
+            <td><code>10.101.0.0/16</code></td>
+            <td>Disaster recovery – Azure Site Recovery replicas, geo-redundant storage</td>
+            <td>HIPAA, ISO 27001</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-ent02-dr-weu-001</span></td>
+            <td><span class="pill p-prod">dr</span></td>
+            <td>Entity 02 · P&amp;C DR</td>
+            <td><code>10.102.0.0/16</code></td>
+            <td>Disaster recovery failover</td>
+            <td>PCI DSS, SOC 2</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-ent03-dr-weu-001</span></td>
+            <td><span class="pill p-prod">dr</span></td>
+            <td>Entity 03 · Health DR</td>
+            <td><code>10.103.0.0/16</code></td>
+            <td>HIPAA data DR, geo-redundant SQL, Cosmos DB multi-region</td>
+            <td>HIPAA/HITECH</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-ent05-dr-weu-001</span></td>
+            <td><span class="pill p-prod">dr</span></td>
+            <td>Entity 05 · Commercial DR</td>
+            <td><code>10.105.0.0/16</code></td>
+            <td>Disaster recovery failover</td>
+            <td>PCI DSS</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-ent08-dr-weu-001</span></td>
+            <td><span class="pill p-prod">dr</span></td>
+            <td>Entity 08 · Digital DR</td>
+            <td><code>10.108.0.0/16</code></td>
+            <td>AKS DR, global load balancing via Front Door</td>
+            <td>SOC 2</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-ent09-dr-weu-001</span></td>
+            <td><span class="pill p-prod">dr</span></td>
+            <td>Entity 09 · Investment DR</td>
+            <td><code>10.109.0.0/16</code></td>
+            <td>Investment data DR, immutable backup replication</td>
+            <td>SOC 2, NIST 800-53</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ONLINE -->
+  <div id="tab-online" class="tab-panel">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Subscription Name</th><th>Env</th><th>Region</th><th>VNet CIDR</th><th>Key Services</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="sub-name">ins-online-prod-eus2-001</span></td>
+            <td><span class="pill p-prod">prod</span></td>
+            <td><span class="pill p-eus2">East US 2</span></td>
+            <td><code>10.0.128.0/17</code></td>
+            <td>Azure Front Door, Application Gateway v2, WAF Policy, Azure CDN, API Management (external tier)</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-online-nprd-eus2-001</span></td>
+            <td><span class="pill p-nprd">nprd</span></td>
+            <td><span class="pill p-eus2">East US 2</span></td>
+            <td><code>172.18.0.0/20</code></td>
+            <td>Test Application Gateway, WAF testing, Developer portal staging</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SANDBOX -->
+  <div id="tab-sandbox" class="tab-panel">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Subscription Name</th><th>Env</th><th>Region</th><th>CIDR</th><th>Guardrails</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="sub-name">ins-sbx-dev-eus2-001</span></td>
+            <td><span class="pill p-sbx">sandbox</span></td>
+            <td><span class="pill p-eus2">East US 2</span></td>
+            <td><code>172.31.0.0/20</code></td>
+            <td>Budget alert at $500/month · Auto VM shutdown 18:00 UTC · No VNet peering to Corp · No prod data</td>
+          </tr>
+          <tr>
+            <td><span class="sub-name">ins-sbx-dev-eus2-002</span></td>
+            <td><span class="pill p-sbx">sandbox</span></td>
+            <td><span class="pill p-eus2">East US 2</span></td>
+            <td><code>172.31.16.0/20</code></td>
+            <td>Same guardrails as sbx-001 · Reserved for innovation lab / AI experimentation</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAGGING STRATEGY -->
+  <div class="section-header" style="margin-top:48px;">
+    <h2>Mandatory Tagging Strategy</h2>
+    <p>Tags enforced via Azure Policy (DeployIfNotExists + Deny). Applied at subscription and resource group level.</p>
+    <div class="section-divider"></div>
+  </div>
+  <div class="tag-grid">
+    <div class="tag-card">
+      <div class="tag-key">CostCenter <span class="required-badge">Required</span></div>
+      <div class="tag-example">CC-ENT01-LIFE</div>
+      <div class="tag-desc">Finance cost allocation code. Enables per-entity chargeback in Azure Cost Management.</div>
+    </div>
+    <div class="tag-card">
+      <div class="tag-key">Environment <span class="required-badge">Required</span></div>
+      <div class="tag-example">Production</div>
+      <div class="tag-desc">Values: <code>Production</code> · <code>NonProduction</code> · <code>Sandbox</code> · <code>DR</code></div>
+    </div>
+    <div class="tag-card">
+      <div class="tag-key">Entity <span class="required-badge">Required</span></div>
+      <div class="tag-example">LifeInsurance</div>
+      <div class="tag-desc">Business entity owning the resource. Used for cost allocation and access scoping.</div>
+    </div>
+    <div class="tag-card">
+      <div class="tag-key">Owner <span class="required-badge">Required</span></div>
+      <div class="tag-example">john.smith@insgroup.com</div>
+      <div class="tag-desc">Email of the accountable resource owner. Used for alerting, cost reports, and lifecycle management.</div>
+    </div>
+    <div class="tag-card">
+      <div class="tag-key">DataClassification <span class="required-badge">Required</span></div>
+      <div class="tag-example">Confidential</div>
+      <div class="tag-desc">Values: <code>Public</code> · <code>Internal</code> · <code>Confidential</code> · <code>Restricted</code></div>
+    </div>
+    <div class="tag-card">
+      <div class="tag-key">Workload</div>
+      <div class="tag-example">ClaimsProcessing</div>
+      <div class="tag-desc">Application or workload name. Free-form but governed by Azure Policy to prevent empty values.</div>
+    </div>
+    <div class="tag-card">
+      <div class="tag-key">ComplianceScope</div>
+      <div class="tag-example">PCI-HIPAA</div>
+      <div class="tag-desc">Compliance framework(s) applicable. Drives Defender for Cloud regulatory dashboard filtering.</div>
+    </div>
+    <div class="tag-card">
+      <div class="tag-key">MigrationBatch</div>
+      <div class="tag-example">AWS-Wave-2</div>
+      <div class="tag-desc">Migration wave identifier. Used during AWS-to-Azure migration phases for tracking and rollback.</div>
+    </div>
+    <div class="tag-card">
+      <div class="tag-key">BackupPolicy</div>
+      <div class="tag-example">Daily-30d</div>
+      <div class="tag-desc">Values: <code>Daily-7d</code> · <code>Daily-30d</code> · <code>Daily-90d</code> · <code>None</code>. Drives automated Backup Vault assignment.</div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div><strong>Azure Landing Zone</strong> · Insurance Group · Confidential</div>
+  <div>Subscription Catalogue · 33 Subscriptions</div>
+  <div>Architecture Team · May 2026</div>
+</footer>
+
+<script>
+  function showTab(name, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>
